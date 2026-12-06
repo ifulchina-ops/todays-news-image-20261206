@@ -209,6 +209,49 @@ def scene_henna(d, x, y, w, h):
         d.ellipse([px - 4, py - 4, px + 4, py + 4], fill=(150, 44, 34))
 
 
+def scene_gambia(d, x, y, w, h):
+    """Gambia marble voting: three candidate drums with bells, marbles mid-drop."""
+    d.rectangle([x, y, x + w, y + h], fill=(238, 242, 228))
+    d.rectangle([x, y + h - 12, x + w, y + h], fill=(196, 204, 178))
+    drums = [(RED, 0.42), (NAVY2, 0.33), (TEAL, 0.13)]
+    for i, (color, frac) in enumerate(drums):
+        cx = x + int(w * (0.22 + 0.28 * i))
+        top = y + 16
+        bot = y + h - 12
+        d.rectangle([cx - 26, top, cx + 26, bot], fill=color)
+        d.rectangle([cx - 30, top - 6, cx + 30, top + 2], fill=(52, 48, 44))
+        fill_h = int((bot - top - 8) * frac)
+        d.rectangle([cx - 22, bot - 4 - fill_h, cx + 22, bot - 4], fill=(252, 246, 226))
+        d.ellipse([cx - 5, top - 16, cx + 5, top - 6], fill=(240, 198, 90))
+        d.ellipse([cx - 3, bot - 22, cx + 3, bot - 16], fill=(252, 246, 226))
+
+
+def scene_f1(d, x, y, w, h):
+    """Yas Marina podium at dusk: three steps, trophy, chequered flag."""
+    d.rectangle([x, y, x + w, y + h], fill=(28, 34, 66))
+    d.ellipse([x + w - 52, y + 6, x + w - 22, y + 30], fill=(248, 226, 170))
+    base = y + h - 10
+    steps = [(0.50, 34), (0.24, 22), (0.76, 15)]
+    for fx, sh in steps:
+        cx = x + int(w * fx)
+        d.rectangle([cx - 26, base - sh, cx + 26, base], fill=(210, 214, 224))
+    cx = x + int(w * 0.50)
+    d.polygon([(cx - 9, base - 34), (cx + 9, base - 34), (cx + 5, base - 50), (cx - 5, base - 50)],
+              fill=(240, 198, 90))
+    d.line([(cx, base - 50), (cx, base - 56)], fill=(240, 198, 90), width=3)
+    for fx in (0.24, 0.76):
+        px = x + int(w * fx)
+        d.ellipse([px - 5, base - 30, px + 5, base - 20], fill=(248, 226, 170))
+    for r in range(3):
+        for c in range(5):
+            fx0 = x + 8 + c * 9
+            fy0 = y + 6 + r * 7
+            if (r + c) % 2 == 0:
+                d.rectangle([fx0, fy0, fx0 + 9, fy0 + 7], fill=(245, 245, 245))
+            else:
+                d.rectangle([fx0, fy0, fx0 + 9, fy0 + 7], fill=(24, 22, 20))
+
+
 def card(d, x, y, w, h, kicker, kcolor, headline, body, source, scene):
     d.rectangle([x, y, x + w, y + h], fill=CARD, outline=RULE, width=2)
     d.rectangle([x, y, x + w, y + 8], fill=kcolor)
@@ -259,40 +302,43 @@ def render(path):
     d.text((m, ly + 2), "Source: CNN / Al Jazeera · 6 December 2026",
            font=load_font("sans_bold", 15), fill=MUTED)
 
-    # Three story cards.
+    # Three story cards. R4 (Sunday-evening edition): the two majors
+    # that resolved after the 17:37 R3 page — the Gambia count and
+    # the Abu Dhabi finale — take the first two cards; Bali keeps
+    # the third; Waltz and Henna move into the also-today ticker.
     cy = 664
     ch = 252
     gap = 12
     cw = (W - 2 * m - 2 * gap) // 3
-    card(d, m, cy, cw, ch, "UNITED STATES", NAVY2,
-         "Trump picks Waltz as press secretary",
-         "UN ambassador Mike Waltz starts 1 January 2027, Trump's third "
-         "senior communications pick.",
-         "Source: White House · 6 Dec 2026", scene_podium)
-    card(d, m + cw + gap, cy, cw, ch, "ASIA · ECONOMY", TEAL,
+    card(d, m, cy, cw, ch, "AFRICA · ELECTION", RED,
+         "Barrow leads Gambia count",
+         "Barrow leads with 42.4% (203,187) to Darboe's 32.7% at "
+         "72.5% reporting; IEC declares Sunday night.",
+         "Source: Alkamba Times · 6 Dec 2026", scene_gambia)
+    card(d, m + cw + gap, cy, cw, ch, "FORMULA 1 · ABU DHABI", NAVY2,
+         "Verstappen steals Abu Dhabi finale",
+         "Verstappen passed Piastri late to win the finale; Antonelli "
+         "third. McLaren took constructors' third by a point.",
+         "Source: Crash.net / F1 · 6 Dec 2026", scene_f1)
+    card(d, m + 2 * (cw + gap), cy, cw, ch, "ASIA · ECONOMY", TEAL,
          "Bali forum closes with $194bn pipeline",
          "2,500 delegates from 80 countries closed the first New Asia "
          "Forum; energy is $124bn, 30+ MoUs signed.",
          "Source: Caixin Global · 6 Dec 2026", scene_bali)
-    card(d, m + 2 * (cw + gap), cy, cw, ch, "CULTURE", GOLD,
-         "Henna recognised as UNESCO heritage",
-         "Henna joins UNESCO's heritage list, taking India's total "
-         "inscriptions to 17.",
-         "Source: UNESCO · 6 Dec 2026", scene_henna)
 
     # Also-today ticker.
     ty = cy + ch + 10
     d.rectangle([m, ty, W - m, ty + 56], fill=(240, 235, 220), outline=RULE, width=2)
     d.text((m + 14, ty + 5), "ALSO TODAY", font=load_font("sans_bold", 14), fill=RED)
     text_block(d, m + 14, ty + 23,
-               "Modi at Tirupati police chiefs' conference (PIB India) · Gukesh drew Game 8 with Sindarov "
-               "(FIDE) · KL Rahul named India's ODI vice-captain (BCCI) · India–Angola signed seven MoUs (MEA) "
-               "— all 6 December 2026.",
+               "Trump picked UN ambassador Mike Waltz as press secretary from 1 January 2027 (White House) · "
+               "Henna joined UNESCO's heritage list, India's 17th inscription (UNESCO) · Modi at Tirupati "
+               "police chiefs' conference (PIB India) — all 6 December 2026.",
                load_font("sans", 13), INK, W - 2 * m - 28, 15, max_lines=2)
 
     # Footer.
     d.rectangle([m, H - 26, W - m, H - 23], fill=INK)
-    d.text((m, H - 20), "Compiled Sunday 6 December 2026 (UTC) · Sources named on each story · The Sunday World",
+    d.text((m, H - 20), "Evening edition, Sunday 6 December 2026 (UTC) · Sources named on each story · The Sunday World",
            font=load_font("sans", 12), fill=MUTED)
     img.save(path, format="PNG", optimize=True)
     return path
